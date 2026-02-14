@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>System</title>
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: #00ff88;
+    font-family: monospace;
+    overflow: hidden;
+}
+
+#terminal {
+    padding: 20px;
+    white-space: pre-wrap;
+    font-size: 18px;
+}
+
+input {
+    background: black;
+    border: none;
+    color: #00ff88;
+    font-family: monospace;
+    font-size: 18px;
+    outline: none;
+}
+
+canvas {
+    display: none;
+    background: black;
+}
+
+#finalScreen {
+    display: none;
+    position: absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:black;
+    color:white;
+    text-align:center;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    font-family: 'Courier New', monospace;
+}
+
+.fadeText {
+    opacity: 0;
+    animation: fadeIn 3s forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div id="terminal"></div>
+
+<canvas id="gameCanvas"></canvas>
+
+<div id="finalScreen">
+    <h1 class="fadeText" style="animation-delay:1s;">Happy Valentine's Day ❤️</h1>
+    <h2 class="fadeText" style="animation-delay:4s;">
+        Eu escolheria você em todas as realidades.
+    </h2>
+</div>
+
+<script>
+const terminal = document.getElementById("terminal");
+const textLines = [
+"Iniciando sistema...",
+"Verificando compatibilidade emocional...",
+"Analisando dados...",
+"Resultado: 100% compatível.",
+"Acesso concedido.",
+"",
+"Digite 'start' para continuar."
+];
+
+let lineIndex = 0;
+let charIndex = 0;
+
+function typeEffect() {
+    if (lineIndex < textLines.length) {
+        if (charIndex < textLines[lineIndex].length) {
+            terminal.innerHTML += textLines[lineIndex][charIndex];
+            charIndex++;
+            setTimeout(typeEffect, 30);
+        } else {
+            terminal.innerHTML += "\n";
+            lineIndex++;
+            charIndex = 0;
+            setTimeout(typeEffect, 300);
+        }
+    } else {
+        createInput();
+    }
+}
+
+function createInput() {
+    const input = document.createElement("input");
+    terminal.appendChild(input);
+    input.focus();
+
+    input.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            if (input.value.trim().toLowerCase() === "start") {
+                startGame();
+            } else {
+                terminal.innerHTML += "\nComando desconhecido.\n";
+                input.value = "";
+            }
+        }
+    });
+}
+
+typeEffect();
+
+// GAME
+
+function startGame() {
+    document.getElementById("terminal").style.display = "none";
+    const canvas = document.getElementById("gameCanvas");
+    canvas.style.display = "block";
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const ctx = canvas.getContext("2d");
+
+    let player = { x: 50, y: canvas.height/2, size: 20 };
+    let hearts = [];
+    let collected = 0;
+
+    for(let i=0;i<5;i++){
+        hearts.push({
+            x: Math.random() * (canvas.width - 30),
+            y: Math.random() * (canvas.height - 30),
+            size: 15
+        });
+    }
+
+    let keys = {};
+
+    document.addEventListener("keydown", e => keys[e.key] = true);
+    document.addEventListener("keyup", e => keys[e.key] = false);
+
+    function update() {
+        if(keys["ArrowUp"]) player.y -= 5;
+        if(keys["ArrowDown"]) player.y += 5;
+        if(keys["ArrowLeft"]) player.x -= 5;
+        if(keys["ArrowRight"]) player.x += 5;
+
+        hearts.forEach((heart, index) => {
+            if(Math.abs(player.x - heart.x) < 20 &&
+               Math.abs(player.y - heart.y) < 20) {
+                hearts.splice(index,1);
+                collected++;
+            }
+        });
+
+        if(collected === 5){
+            showFinal();
+        }
+    }
+
+    function draw() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(player.x, player.y, player.size, player.size);
+
+        ctx.fillStyle = "red";
+        hearts.forEach(heart => {
+            ctx.beginPath();
+            ctx.arc(heart.x, heart.y, heart.size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+    }
+
+    loop();
+}
+
+function showFinal(){
+    document.getElementById("gameCanvas").style.display="none";
+    const finalScreen = document.getElementById("finalScreen");
+    finalScreen.style.display="flex";
+}
+</script>
+
+</body>
+</html>
